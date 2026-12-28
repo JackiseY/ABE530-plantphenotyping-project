@@ -1,2 +1,12 @@
 data/
 *.zip
+*.npz
+groundtruth.xlsx
+raw_data/
+seg_data/
+CornHSI/
+*.csv
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.DS_Store

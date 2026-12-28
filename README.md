@@ -2,9 +2,9 @@
 
 **Jingbo Yue and Sourav Mohapatra · Purdue University · ABE 530 · Fall 2025**
 
-The study compares two nitrogen treatments across **40 corn leaves** (20 per group), from whole-leaf reflectance to spatial patterns within a leaf. Each hyperspectral image contains 364 bands.
+This study compared **40 corn leaves** under two nitrogen treatments (20 per group) using 364-band hyperspectral images. Whole-leaf spectra characterized differences between groups. Pixel-level models mapped variation within individual leaves.
 
-[Methods poster (PDF)](media/phenotyping-poster.pdf) · [Analysis notebook](code/pheno_project.ipynb) · [Original comparison figure](media/leaf-comparison.png) · [Leaf-level reanalysis](analysis/leaf_cv.py)
+[Results and corrections](docs/README.md) · [Methods poster (PDF)](media/phenotyping-poster.pdf) · [Analysis notebook](code/pheno_project.ipynb) · [Original comparison figure](media/leaf-comparison.png) · [Leaf-level reanalysis](analysis/leaf_cv.py)
 
 ![Corn leaf comparison, spectral derivatives, classification, pixel clusters, autoencoder training and regional measurements.](media/leaf-maps.gif)
 
@@ -22,7 +22,7 @@ The animation and poster use saved figures and numerical outputs from the origin
 
 ## Interpreting the treatment maps
 
-A pixel classifier used 600 sampled spectra per leaf. The split kept 30 training leaves separate from 10 test leaves. Scaling, ten principal components and logistic regression were fitted on the training pixels. The displayed examples illustrate spatial patterns and do not measure held-out accuracy.
+A pixel classifier used 600 sampled spectra per leaf. The split kept 30 training leaves separate from 10 test leaves. Scaling, ten principal components and logistic regression were fitted on the training pixels. The saved confusion matrix gives **3,981/6,000 correct (66.35%)** on the held-out leaves. Pixels within a leaf are correlated. The original slides overstate this accuracy. The [methods notes](docs/README.md) document the discrepancy and the different evaluation protocols.
 
 Brighter pixels indicate higher model scores for N2. Each pixel inherited its leaf’s treatment label. Estimating local nitrogen concentrations would require independent measurements.
 
@@ -33,18 +33,20 @@ The five predictors were mean NDVI, mean orange–red contrast and mean reflecta
 - Step 4 normalizes the orange–red difference by orange plus red. The batch computation uses twice the orange value. The default reanalysis uses the first definition and provides a switch to check the second.
 - The earlier logistic regression and SVM comparison standardized features before cross-validation. The reanalysis estimates scaling inside each training fold. The random forest used unscaled features.
 
-The raw spectral cubes and masks are unavailable in this repository. The revised protocol has synthetic tests. Its accuracy on the 40 leaves remains unverified.
+The raw spectral cubes, labels and masks are unavailable in this repository. The revised protocol has synthetic tests. Its accuracy on the 40 leaves remains unverified.
 
 ```sh
 python -m pip install -r analysis/requirements.txt
 python analysis/test_leaf.py
 ```
 
-With authorized access to the original data, set the final argument to the directory containing `groundtruth.xlsx` (columns `file_name` and `treatment`), `raw_data/<file_name>.npz` (first array is the cube) and `seg_data/<file_name>.npz` (key `leaf_mask`).
+With authorized access to the original data, set the final argument to the directory containing `groundtruth.xlsx` (columns `file_name` and `treatment`), `raw_data/<file_name>.npz` (key `arr_0` or a single array) and `seg_data/<file_name>.npz` (key `leaf_mask`).
 
 ```sh
 python analysis/leaf_cv.py /path/to/CornHSI
 python analysis/leaf_cv.py --legacy-ratio /path/to/CornHSI
+# Optional descriptive export with all seven region masks
+python analysis/leaf_cv.py --region-csv regions.csv /path/to/CornHSI
 ```
 
 ## Attribution
