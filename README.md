@@ -2,21 +2,29 @@
 
 **Jingbo Yue and Sourav Mohapatra · Purdue University · ABE 530 · Fall 2025**
 
-Can a whole-leaf spectral summary distinguish treatment groups? Where within a leaf does the model assign higher scores to treatment N2? We examined **40 corn leaves**, 20 per treatment, with 364 bands per pixel.
+The study compares two nitrogen treatments across **40 corn leaves** (20 per group), from whole-leaf reflectance to spatial patterns within a leaf. Each hyperspectral image contains 364 bands.
 
-[Analysis notebook](code/pheno_project.ipynb) · [Original comparison figure](media/leaf-comparison.png) · [Leaf-level reanalysis](analysis/leaf_cv.py)
+[Methods poster (PDF)](media/phenotyping-poster.pdf) · [Analysis notebook](code/pheno_project.ipynb) · [Original comparison figure](media/leaf-comparison.png) · [Leaf-level reanalysis](analysis/leaf_cv.py)
 
-![The same pair of leaves shown at band index 182, as three spectral clusters, and as N2 scores.](media/leaf-maps.gif)
+![Corn leaf comparison, spectral derivatives, classification, pixel clusters, autoencoder training and regional measurements.](media/leaf-maps.gif)
 
-## Reading the maps
+## Reading the experiments
 
-The two rows follow one N1 leaf and one N2 leaf selected from the notebook. The animation presents three views of these samples, taken from the saved comparison figure in Step 32.
+The animation and poster use saved figures and numerical outputs from the original notebook. The moving divider compares two views of the same leaves. It does not represent a time series.
 
-1. **Single band.** Band index 182 shows the spatial structure of the two leaves.
-2. **Spectral clusters.** K-means groups pixels using three principal components fitted separately for each leaf. Cluster colors apply within a leaf. Their anatomical meaning would require independent annotation.
-3. **Treatment scores.** Brighter pixels received higher N2 scores. The upper leaf shows more variation along its length. Each pixel inherited the treatment label of its source leaf. These scores cannot establish local nitrogen concentration.
+| Notebook steps | Analysis | Interpretation |
+|---|---|---|
+| 4, 6–8, 24 | Reflectance, spectral indices, first differences and PCA | The first two principal components explain 83.0% and 16.2% of the variation across 40 mean spectra. The derivative plot shows group means with one standard deviation of shading. |
+| 9–10, 12–14 | Logistic regression, RBF SVM, PLS-DA and random forest | The original feature ranking used a separate 400-tree forest trained on all leaves. The 200-tree forest was used for cross-validation. See the preprocessing caveats below. |
+| 22–23 | PCA false color and K-means | Three principal components of one leaf supply the RGB channels. K-means groups spectra into three clusters. Anatomical labels require separate masks. |
+| 25 | Nonlinear spectral compression | A PyTorch autoencoder compressed 24,000 sampled spectra from 364 bands to three latent values through layers of 64 and 16 units. The training trace sums batch mean squared errors for each of 20 epochs. |
+| 16–18, 32–33 | Spatial scores and anatomy | In the illustrated N1 leaf, the mean N2 score was 0.756 along the edge and 0.318 in the midrib. These are measurements from one example. |
 
-The pixel model sampled up to 600 pixels per leaf and separated 30 training leaves from 10 test leaves before fitting a scaler, ten principal components and logistic regression. The two displayed leaves are illustrative examples. The maps alone do not measure held-out accuracy.
+## Interpreting the treatment maps
+
+A pixel classifier used 600 sampled spectra per leaf. The split kept 30 training leaves separate from 10 test leaves. Scaling, ten principal components and logistic regression were fitted on the training pixels. The displayed examples illustrate spatial patterns and do not measure held-out accuracy.
+
+Brighter pixels indicate higher model scores for N2. Each pixel inherited its leaf’s treatment label. Estimating local nitrogen concentrations would require independent measurements.
 
 ## Leaf-level analysis and reproducibility
 
