@@ -14,11 +14,16 @@ This note accompanies the [annotated notebook](../code/pheno_project.ipynb) and 
 |---|---|---|
 | Slide 9, two indices | 11 of 12 test leaves (91.7%) in the slide figure | The matching training procedure is unavailable. Step 9 instead uses five predictors and reports 9 of 10. |
 | Step 10 and slide 11, PLS-DA | 7 of 10 test leaves (70%), five-fold mean 80% | Values of 0.70 and 0.80 are fractions. These folds used KFold and differ from Step 12. |
+| Step 12, logistic regression and RBF SVM | Five-fold means of 80% and 85%, respectively | Standardization was fitted before cross-validation. These are historical figures only. |
 | Step 12, random forest | 80% mean accuracy across five stratified folds of eight leaves, fold SD about 12.7 percentage points | The 200-tree forest used five unscaled features with the batch denominator. The 400-tree forest in Step 13 estimated feature importance on all leaves. |
 | Step 14, ROC curves | AUC on one ten-leaf test set | AUC measures ranking. It cannot be substituted for cross-validated accuracy. |
 | Step 16 and slides 12, 15, pixel classifier | 3,981 correct out of 6,000 sampled pixels (66.35%) on ten held-out leaves | The saved matrix does not support the approximately 88% figure in the slides. |
 
-In the original leaf-level analysis, standardization for logistic regression and the SVM used data outside the training partition. The [revised comparison](../analysis/leaf_cv.py) fits preprocessing within each training fold and gives all four classifiers the same stratified splits. It uses three PLS components and a decision threshold of 0.5. Synthetic tests cover the implementation. There is no new estimate of accuracy on the original leaves.
+In the original leaf-level analysis, standardization for logistic regression and the SVM used data outside the training partition. Step 10 also used a global scaler before PLS regression, which internally scaled each fit again. The [revised comparison](../analysis/leaf_cv.py) fits preprocessing within each training fold and gives all four classifiers the same stratified splits. It uses three PLS components and a decision threshold of 0.5. Synthetic tests cover the implementation. There is no new estimate of accuracy on the original leaves.
+
+## What the clusters represent
+
+Step 15 fitted K-means to standardized pixel spectra from all 40 leaves. The first cluster contained 8,052 N1 and 6,566 N2 pixels. The second contained 3,948 N1 and 5,434 N2 pixels. Both treatments appear in both clusters. The two-dimensional PCA projection was used for display. Step 23 instead fitted three clusters to the first three principal component scores within a single leaf. The cluster colors have no fixed anatomical or treatment meaning.
 
 ## Spatial interpretation
 

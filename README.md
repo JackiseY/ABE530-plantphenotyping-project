@@ -14,9 +14,10 @@ The animation and poster use saved figures and numerical outputs from the origin
 
 | Notebook steps | Analysis | Interpretation |
 |---|---|---|
-| 4, 6–8, 24 | Reflectance, spectral indices, first differences and PCA | The first two principal components explain 83.0% and 16.2% of the variation across 40 mean spectra. The derivative plot shows group means with one standard deviation of shading. |
+| 4, 6–8, 24 | Reflectance, spectral indices, first derivatives and PCA | The first two principal components explain 83.0% and 16.2% of the variation across 40 mean spectra. The derivative plot shows group means with one standard deviation of shading. |
 | 9–10, 12–14 | Logistic regression, RBF SVM, PLS-DA and random forest | The original feature ranking used a separate 400-tree forest trained on all leaves. The 200-tree forest was used for cross-validation. See the preprocessing caveats below. |
-| 22–23 | PCA false color and K-means | Three principal components of one leaf supply the RGB channels. K-means groups spectra into three clusters. Anatomical labels require separate masks. |
+| 11, 15 | Pooled pixel PCA and K-means | Three principal components captured 89.6%, 8.1% and 1.1% of the sampled spectral variance. Both clusters from a separate two-cluster fit contained pixels from both treatments. |
+| 22–23 | PCA false color and K-means | Three principal components of one leaf supply the RGB channels. K-means groups the three-component scores into three clusters. Anatomical labels require separate masks. |
 | 25 | Nonlinear spectral compression | A PyTorch autoencoder compressed 24,000 sampled spectra from 364 bands to three latent values through layers of 64 and 16 units. The training trace sums batch mean squared errors for each of 20 epochs. |
 | 16–18, 32–33 | Spatial scores and anatomy | In the illustrated N1 leaf, the mean N2 score was 0.756 along the edge and 0.318 in the midrib. These are measurements from one example. |
 
@@ -31,7 +32,7 @@ Brighter pixels indicate higher model scores for N2. Each pixel inherited its le
 The five predictors were mean NDVI, mean orange–red contrast and mean reflectance near 550, 680 and 800 nm. The original notebook reports **80% mean accuracy** for a 200-tree random forest in stratified five-fold validation by leaf. This is an archived result. Two implementation details matter when interpreting it.
 
 - Step 4 normalizes the orange–red difference by orange plus red. The batch computation uses twice the orange value. The default reanalysis uses the first definition and provides a switch to check the second.
-- The earlier logistic regression and SVM comparison standardized features before cross-validation. The reanalysis estimates scaling inside each training fold. The random forest used unscaled features.
+- The earlier logistic regression and SVM comparison standardized features before cross-validation. PLS-DA also used a redundant global scaling step before internal model scaling and a different fold assignment. The reanalysis estimates scaling inside each training fold. The random forest used unscaled features.
 
 The raw spectral cubes, labels and masks are unavailable in this repository. The revised protocol has synthetic tests. Its accuracy on the 40 leaves remains unverified.
 
